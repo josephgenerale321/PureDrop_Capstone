@@ -132,6 +132,8 @@ export default function MyReportScreen() {
 
       <View style={[styles.header, { paddingTop: Math.max(20, insets.top + 10) }]}>
         <Text style={styles.title}>My Reports</Text>
+
+
       </View>
 
       {offline ? (

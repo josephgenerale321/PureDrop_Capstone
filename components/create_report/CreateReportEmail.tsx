@@ -1,19 +1,19 @@
 import { supabase, supabaseAnonKey, supabaseUrl } from "../../api/supabase";
 
 /**
- * Notifies every resident about a newly created report via the Supabase
- * `send-new-report-email` Edge Function (Brevo transactional email).
+ * Sends a submission confirmation email to the reporter of a newly created
+ * report via the Supabase `send-new-report-email` Edge Function (Brevo
+ * transactional email).
  *
  * Called right after the report document is committed to Firestore with
  * `status: "Pending"`. The Edge Function reads the report back from Firestore
- * and emails all resident profiles, so only the ids travel from the client —
- * report content cannot be spoofed through this call.
+ * and emails only the reporter (their own `regular_user/{userId}` profile), so
+ * only the ids travel from the client — report content cannot be spoofed
+ * through this call.
  *
- * Best-effort and non-blocking, mirroring the admin dashboard's
- * fireReportStatusEmail contract: failures are swallowed and only logged to
- * the console so they never break or delay the report submission. The Edge
- * Function skips resident profiles without an email on file and skips the
- * reporter themselves (they already know — they filed the report).
+ * Best-effort and non-blocking: failures are swallowed and only logged to the
+ * console so they never break or delay the report submission. Resident
+ * profiles without an email on file are silently skipped.
  */
 export const fireNewReportEmail = ({
   userId,
@@ -44,6 +44,7 @@ export const fireNewReportEmail = ({
       body: {
         userId: normalizedUserId,
         reportId: normalizedReportId,
+        notifyReporter: true,
       },
     })
     .then(({ error }) => {

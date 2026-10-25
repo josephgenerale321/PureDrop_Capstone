@@ -2,6 +2,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { onAuthStateChanged } from "firebase/auth";
 import { collection, doc, getDoc } from "firebase/firestore";
+import {
+  allowScreenCaptureAsync,
+  preventScreenCaptureAsync,
+} from "expo-screen-capture";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -120,6 +124,33 @@ export default function ViewReportUserScreen() {
 
 return () => unsubscribe();
   }, [reportId, userId, retryToggle]);
+
+  // Screenshot protection: prevent screenshots/screen recording while viewing the report
+  useEffect(() => {
+    let active = true;
+    const enableProtection = async () => {
+      if (!active) return;
+      try {
+        await preventScreenCaptureAsync();
+      } catch {
+        // Screenshot prevention may not be supported on all platforms/devices
+      }
+    };
+    const disableProtection = async () => {
+      if (!active) return;
+      try {
+        await allowScreenCaptureAsync();
+      } catch {
+        // Ignore errors when re-enabling screen capture
+      }
+    };
+
+    enableProtection();
+    return () => {
+      active = false;
+      disableProtection();
+    };
+  }, []);
 
   if (loading) {
     return (

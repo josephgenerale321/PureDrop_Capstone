@@ -682,7 +682,10 @@ const RegularUserNavigator = memo(function RegularUserNavigator({
         name="attachment_lightbox_user"
         options={{ href: null, tabBarStyle: { display: "none" } }}
       />
-      <Tabs.Screen name="view_reportuser" options={{ href: null, tabBarStyle: { display: "none" } }} />
+       <Tabs.Screen
+        name="view_reportuser"
+        options={{ href: null, tabBarStyle: { display: "none" } }}
+      />
       <Tabs.Screen name="view_allrep/viewallreports" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="status/RegularUserPresenceSync" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="assistant/assistant_main" options={{ href: null, tabBarStyle: { display: "none" } }} />

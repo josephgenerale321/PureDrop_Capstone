@@ -93,7 +93,10 @@ export default function EditProfileLightbox({
   onTakePhoto,
   onRemoveProfilePicture,
 }: EditProfileLightboxProps) {
-  const [form, setForm] = useState<EditableProfileValues>(values);
+  const [form, setForm] = useState<EditableProfileValues>({
+    ...values,
+    uid: values.uid ?? "",
+  });
   const [addressPickerVisible, setAddressPickerVisible] = useState(false);
   const [addressQuery, setAddressQuery] = useState("");
   const [photoOptionsVisible, setPhotoOptionsVisible] = useState(false);
@@ -115,11 +118,13 @@ export default function EditProfileLightbox({
     barangay.toLowerCase().includes(addressQuery.trim().toLowerCase()),
   );
 
+  const fallbackAvatar = require("../../assets/images/default_account.png");
+
   const avatarSource = pendingAvatarUri
     ? { uri: pendingAvatarUri }
     : profileImageUrl
       ? { uri: profileImageUrl }
-      : require("../../assets/images/default_account.png");
+      : fallbackAvatar;
 
   const selectAddress = (barangay: string) => {
     updateField("address", `${barangay}${CITY_SUFFIX}`);
@@ -213,6 +218,18 @@ export default function EditProfileLightbox({
                 autoCapitalize="words"
               />
             </View>
+
+            {/* <View style={styles.fieldGroup}>
+              <Text style={styles.label}>User ID (UID)</Text>
+              <View style={styles.uidReadonlyContainer}>
+                <Text style={styles.uidReadonlyText}>{form.uid || "N/A"}</Text>
+                <View style={styles.uidReadonlyBadge}>
+                  <Ionicons name="lock-closed-outline" size={14} color="#f59e0b" />
+                  <Text style={styles.uidReadonlyBadgeText}>Fixed</Text>
+                </View>
+              </View>
+              <Text style={styles.uidNote}>Cannot be changed after account creation</Text>
+            </View> */}
 
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Address</Text>
@@ -514,6 +531,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     fontSize: 15,
   },
+  uidInput: {
+    minHeight: 44,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: "#cbd5e1",
+    backgroundColor: "#ffffff",
+    color: "#0f172a",
+    paddingHorizontal: 12,
+    fontSize: 15,
+  },
+  helpText: {
+    fontSize: 11,
+    color: "#94a3b8",
+    marginTop: 4,
+    fontWeight: "500",
+  },
   addressInput: {
     minHeight: 44,
     borderRadius: 6,
@@ -664,5 +697,41 @@ const styles = StyleSheet.create({
     color: "#475569",
     fontWeight: "600",
     textAlign: "center",
+  },
+  uidReadonlyContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  uidReadonlyText: {
+    flex: 1,
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#0f172a",
+    backgroundColor: "#f1f5f9",
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 6,
+  },
+  uidReadonlyBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: "#fef3c7",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  uidReadonlyBadgeText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#92400e",
+  },
+  uidNote: {
+    fontSize: 12,
+    fontWeight: "500",
+    color: "#f59e0b",
+    marginTop: 4,
   },
 });

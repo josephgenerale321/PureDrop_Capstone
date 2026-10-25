@@ -1,6 +1,7 @@
-import { useNavigation, useRouter } from "expo-router";
+﻿import { useNavigation, useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from "react";
-import { Alert } from "react-native";
+import { Alert, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { AttachmentMachineLearningStatus } from "../../../components/create_report/AttachmentMachineLearning";
 import { CreateReportFormContent } from "../../../components/create_report/CreateReportFormContent";
@@ -8,6 +9,12 @@ import { GpsMapModal } from "../../../components/create_report/GpsMapModal";
 import { styles } from "../../../components/create_report/createReportStyles";
 import { useCreateReportForm } from "../../../components/create_report/useCreateReportForm";
 import { isLogoutInProgress } from "../../../lib/auth/logoutState";
+
+import {
+  allowScreenCaptureAsync,
+  preventScreenCaptureAsync,
+} from "expo-screen-capture";
+import { useScreenshotListener } from "expo-screen-capture";
 
 export default function CreateReportScreen() {
   const form = useCreateReportForm();
@@ -30,6 +37,16 @@ export default function CreateReportScreen() {
     form.gpsLocation !== "" ||
     form.attachments.length > 0 ||
     form.waterMeter !== "";
+
+  // Non-blocking toast for screenshot-attempt warnings (replaces modal Alert).
+  const [screenshotToast, setScreenshotToast] = useState<{
+    message: string;
+  } | null>(null);
+
+  const showScreenshotToast = (message: string) => {
+    setScreenshotToast({ message });
+    setTimeout(() => setScreenshotToast(null), 4000);
+  };
 
   useEffect(() => {
     resetFormRef.current = form.resetForm;
@@ -97,7 +114,47 @@ export default function CreateReportScreen() {
     });
 
     return unsubscribe;
-  }, [navigation]);
+  });
+  // Screenshot protection: prevent screenshots/screen recording while users create reports
+  useEffect(() => {
+    let active = true;
+    const enableProtection = async () => {
+      if (!active) return;
+      try {
+        await preventScreenCaptureAsync();
+      } catch {
+        // Screenshot prevention may not be supported on all platforms/devices
+      }
+    };
+    const disableProtection = async () => {
+      if (!active) return;
+      try {
+        await allowScreenCaptureAsync();
+      } catch {
+        // Ignore errors when re-enabling screen capture
+      }
+    };
+
+    enableProtection();
+    return () => {
+      active = false;
+      screenshotAttemptRef.current = 0; // reset per screen visit
+      disableProtection();
+    };
+  }, []);
+
+  // Warn (once per visit) when a screenshot is attempted while creating the report
+  const screenshotAttemptRef = useRef(0);
+  useScreenshotListener(() => {
+    screenshotAttemptRef.current += 1;
+    const count = screenshotAttemptRef.current;
+    if (count === 1) {
+      showScreenshotToast(
+        "Screenshot capture is blocked while creating your report to protect sensitive details.",
+      );
+    }
+    // Subsequent attempts are silently blocked — no repeated interruptions.
+  });
 
   const handleBackPress = () => {
     if (router.canGoBack()) {
@@ -138,6 +195,22 @@ export default function CreateReportScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
+      {/* Persistent visual indicator: screenshot protection is active on this screen. */}
+      {/* <View style={styles.screenshotProtectionBar}>
+        <Ionicons name="shield" size={16} color="#0EA5E9" />
+        <Text style={styles.screenshotProtectionText}>
+          Screenshot protection active
+        </Text>
+      </View> */}
+
+      {/* Non-blocking toast shown once per visit on the first screenshot attempt. */}
+      {screenshotToast && (
+        <View style={styles.screenshotToastWrap}>
+          <Ionicons name="eye-off" size={18} color="#FFFFFF" />
+          <Text style={styles.screenshotToastText}>{screenshotToast.message}</Text>
+        </View>
+      )}
+
       <CreateReportFormContent
         address={form.address}
         attachments={form.attachments}
@@ -180,3 +253,4 @@ category={form.category}
     </SafeAreaView>
   );
 }
+

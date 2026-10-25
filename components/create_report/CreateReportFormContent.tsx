@@ -50,7 +50,20 @@ category: string;
   submitLabel?: string;
 };
 
-const CATEGORY_OPTIONS = ["No water", "Dirty water", "Water leaking"];
+const CATEGORY_OPTIONS = [
+  "No water",
+  "Dirty water",
+  "Water leaking",
+  "Water contamination",
+  "Low water pressure",
+  "Sewer backup",
+  "Broken water line",
+  "Water main break",
+  "Water discoloration",
+  "Bad water odor",
+  "Water meter issues",
+  "Frozen water pipe",
+];
 const ISSUE_MAX_LENGTH = 500;
 
 export function CreateReportFormContent({

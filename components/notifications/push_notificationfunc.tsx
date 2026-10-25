@@ -684,6 +684,10 @@ const describeReportTapIntent = (response: ReportPushTapResponse): string => {
       typeof response?.notification?.request?.identifier === "string"
         ? (response.notification.request.identifier as string)
         : "";
+    const actionId =
+      typeof response?.actionIdentifier === "string"
+        ? (response.actionIdentifier as string)
+        : "default";
     const pushOwnerUid = typeof data.userId === "string" ? data.userId.trim() : "";
     const reportId = sanitizeReportId(data.reportId) ?? "";
     const rawRoute = typeof data.route === "string" ? data.route : "";
@@ -706,10 +710,15 @@ const describeReportTapIntent = (response: ReportPushTapResponse): string => {
     } else if (VERIFICATION_ROUTES.has(rawRoute)) {
       target = signedInUid ? rawRoute : String(LOGIN_ROUTE);
     } else if (rawRoute === REPORT_PUSH_ROUTE || rawRoute === String(MY_REPORTS_ROUTE)) {
-      // Report push WITHOUT a usable reportId: the button lands on My Reports
-      // while the body lands on the reports route — same place as far as the
-      // user is concerned, so collapse both onto one hub key.
-      target = "reports-hub";
+      // The [View Your Reports] button lands on My Reports while the body tap
+      // lands on the notifications route — they are DIFFERENT screens. Keep
+      // the intent keys distinct so that on Android (where one button press
+      // delivers both the default action AND the category action) the body tap
+      // does not suppress the button tap and prevent the user from reaching
+      // My Reports.
+      target = actionId === VIEW_REPORTS_ACTION_ID
+        ? String(MY_REPORTS_ROUTE)
+        : String(REPORT_PUSH_ROUTE);
     } else {
       target = String(MY_REPORTS_ROUTE);
     }
@@ -1522,6 +1531,13 @@ export default function PushNotificationSync() {
       }
       // Re-register on every auth state change (login, session restore).
       void registerToken(currentUser.uid);
+      // Consume any pending reports route stashed by a notification tap while
+      // the app was closed or the session was still restoring — e.g. tapping the
+      // [View Your Reports] action button on a cold start before Firebase has
+      // finished restoring the saved session. Without this, the stashed route is
+      // lost when SaveLoginSync auto-redirects to Home and the user never lands
+      // on My Reports / the report detail.
+      void consumePendingReportsRoute(currentUser.uid, router);
     });
 
     // Re-register when the app returns to the foreground so the token is

@@ -561,4 +561,46 @@ followLocationButton: {
     fontWeight: "700",
     letterSpacing: 0.5,
   },
+
+  // Screenshot protection indicator — subtle always-visible bar near the top.
+  screenshotProtectionBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 6,
+    backgroundColor: "#E0F2FE",
+    borderBottomWidth: 1,
+    borderBottomColor: "#BAE6FD",
+  },
+  screenshotProtectionText: {
+    color: "#0369A1",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+
+  // Non-blocking toast shown on the first screenshot attempt per visit.
+  screenshotToastWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    backgroundColor: "#1E293B",
+    borderRadius: 10,
+    alignSelf: "center",
+    marginHorizontal: 20,
+    marginTop: 8,
+    elevation: 8,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+  },
+  screenshotToastText: {
+    color: "#FFFFFF",
+    fontSize: 13,
+    fontWeight: "600",
+  },
 });

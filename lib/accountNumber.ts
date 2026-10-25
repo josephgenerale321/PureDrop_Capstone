@@ -10,7 +10,7 @@
  */
 
 export const ACCOUNT_NUMBER_PATTERN = /^\d{3}-\d{3}-\d{3}$/;
-export const ACCOUNT_NUMBER_PLACEHOLDER = "032-012-361";
+export const ACCOUNT_NUMBER_PLACEHOLDER = "0xx-xxx-xxx";
 export const ACCOUNT_NUMBER_MAX_LENGTH = 11;
 
 /** Strip everything but digits, capped at 9 (the 3-3-3 payload). */

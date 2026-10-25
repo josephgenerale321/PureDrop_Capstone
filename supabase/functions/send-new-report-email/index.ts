@@ -6,8 +6,9 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
  *
  * Called by the mobile app right after a resident submits a new report with
  * `status: "Pending"`. Reads the report back from Firestore, verifies it is
- * still pending, then emails every resident profile in the `regular_user`
- * collection through Brevo transactional email.
+ * still pending, then sends a submission confirmation email to the reporter
+ * only (their own `regular_user/{userId}` profile), instead of fanning out to
+ * every resident profile through Brevo transactional email.
  *
  * Mirrors send-report-status-email: same secrets (FIREBASE_SERVICE_ACCOUNT_KEY,
  * BREVO_API_KEY, BREVO_SENDER_EMAIL, BREVO_SENDER_NAME), same Firestore REST
@@ -511,12 +512,21 @@ Deno.serve(async (request: Request) => {
       reporterName: readStringField(reportFields, "reporterName"),
     };
 
-    // Step 3: List every resident profile and collect email recipients.
-    const documents = await listAllResidents(accessToken, projectId);
+    // Step 3: Read only the reporter's own profile so the confirmation email
+    // goes to the person who filed the report — not to every resident in the
+    // system.
+    const reporterDoc = await getFirestoreDocument(
+      accessToken,
+      projectId,
+      `regular_user/${userId}`,
+    );
+    const documents = reporterDoc.ok && reporterDoc.payload
+      ? [reporterDoc.payload]
+      : [];
     const { recipients, skippedNoEmail } = collectRecipients(
       documents,
       userId,
-      notifyReporter,
+      true, // notifyReporter: the reporter is the sole intended recipient
     );
 
     if (recipients.length === 0) {

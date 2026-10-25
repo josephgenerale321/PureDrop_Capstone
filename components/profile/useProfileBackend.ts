@@ -97,6 +97,8 @@ export type EditableProfileValues = {
   address: string;
   email: string;
   accountNumber: string;
+  uid?: string;
+  updatedAt?: Date | null;
 };
 
 export function useProfileBackend() {
@@ -273,6 +275,7 @@ export function useProfileBackend() {
     address: profile?.address || "",
     email: profile?.email || "",
     accountNumber: resolveAccountNumber(profile) ?? "",
+    uid: profile?.uid || uidToNumber(currentUserId) || "",
   };
 
   const handleSaveProfile = async (values: EditableProfileValues) => {
@@ -308,6 +311,19 @@ export function useProfileBackend() {
 
     try {
       setSavingProfile(true);
+
+      // Prevent uid change: uid is a write-once identity field.
+      // The Firestore rules do not allow updating uid after account creation,
+      // so we simply exclude it from the update payload instead of sending
+      // a request we know will be rejected.
+      const profileFields: Record<string, unknown> = {
+        fullName,
+        address,
+        email,
+        accountNumber: accountNumber.length > 0 ? accountNumber : null,
+        updatedAt: serverTimestamp(),
+      };
+
       const userDocRef = doc(db, "regular_user", currentUserId);
 
       let resolvedProfileImageUrl: string | null = null;
@@ -323,17 +339,6 @@ export function useProfileBackend() {
         resolvedProfileImagePath = upload.uploadedPath;
       }
 
-      // Firestore update with retry. After 10-30 min idle, the first write can
-      // be slow (token refresh, cold connection). If the first attempt times
-      // out, retry immediately — the connection is now warm and the retry will
-      // succeed. This prevents false "30 second" errors after an idle period.
-      const profileFields: Record<string, unknown> = {
-        fullName,
-        address,
-        email,
-        accountNumber: accountNumber.length > 0 ? accountNumber : null,
-        updatedAt: serverTimestamp(),
-      };
       // Only write the avatar fields when a new picture was actually uploaded.
       // Otherwise a plain text edit would wipe out the existing profile
       // picture (profileImageUrl/path would be overwritten with null).
@@ -343,15 +348,21 @@ export function useProfileBackend() {
       if (resolvedProfileImagePath) {
         profileFields.profileImagePath = resolvedProfileImagePath;
       }
+
+      // Firestore update with retry. After 10-30 min idle, the first write can
+      // be slow (token refresh, cold connection). If the first attempt times
+      // out, retry immediately — the connection is now warm and the retry will
+      // succeed. This prevents false "30 second" errors after an idle period.
       try {
         await withTimeout(
           setDoc(userDocRef, profileFields, { merge: true }),
           FIRESTORE_TIMEOUT_MS,
           "Profile save"
         );
-      } catch {
-        // First attempt timed out (cold start). Retry once — the connection is
-        // now warm. But still let the retry surface a real failure if any.
+      } catch (firstError) {
+        // First attempt may hit permission-denied (e.g., auth token expired).
+        // Retry once — the connection is now warm. If it still fails, surface
+        // the error to the user clearly instead of silently failing.
         await withTimeout(
           setDoc(userDocRef, profileFields, { merge: true }),
           FIRESTORE_TIMEOUT_MS,
@@ -365,14 +376,51 @@ export function useProfileBackend() {
         email,
         accountNumber: accountNumber.length > 0 ? accountNumber : null,
         profileImageUrl: resolvedProfileImageUrl ?? prev?.profileImageUrl ?? null,
+        // uid stays as-is — it is set once at account creation and cannot change.
         uid: prev?.uid ?? uidToNumber(currentUserId),
       }));
       setProfileImagePath(resolvedProfileImagePath ?? profileImagePath);
       setPendingAvatar(null);
       setEditProfileVisible(false);
     } catch (saveError) {
+      // Handle permission-denied and authentication errors gracefully so the
+      // app never crashes on dev or preview builds.
       const rawMessage =
         saveError instanceof Error ? saveError.message.trim() : "";
+      const lowerMessage = rawMessage.toLowerCase();
+
+      // Firebase Firestore "permission-denied" (Error Code 7) — the user is not
+      // the owner of this document or the auth token is invalid.
+      if (lowerMessage.includes("permission") || lowerMessage.includes("denied") || lowerMessage.includes("insufficient")) {
+        Alert.alert(
+          "Permission denied",
+          "You don't have permission to update this profile. Please make sure you're logged in and try again."
+        );
+        return;
+      }
+
+      // Firebase "unauthenticated" / token expiry
+      if (
+        lowerMessage.includes("unauthenticated") ||
+        lowerMessage.includes("token") ||
+        lowerMessage.includes("expired")
+      ) {
+        Alert.alert(
+          "Session expired",
+          "Your session has expired. Please sign in again."
+        );
+        return;
+      }
+
+      // Firebase "not-found" — the document doesn't exist yet.
+      if (lowerMessage.includes("not-found") || lowerMessage.includes("does not exist")) {
+        Alert.alert(
+          "Profile not found",
+          "Your profile could not be found. Please create a new account to get started."
+        );
+        return;
+      }
+
       const message =
         rawMessage.length > 0
           ? rawMessage
