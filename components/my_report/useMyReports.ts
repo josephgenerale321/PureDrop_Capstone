@@ -14,6 +14,7 @@ export type ReportItem = {
   location: string | null;
   gpsLocation: string | null;
   status: string;
+  schedule: string | null;
   submittedAt: string;
 };
 
@@ -26,6 +27,8 @@ const normalizeStatus = (value: unknown): string => {
   if (normalized === "resolving" || normalized === "resolved") return "Resolving";
   if (normalized === "pending" || normalized === "submitted") return "Pending";
   if (normalized === "rejected") return "Rejected";
+  if (normalized === "completed") return "Completed";
+  if (normalized === "ongoing") return "Ongoing";
   return "Pending";
 };
 
@@ -41,6 +44,7 @@ const normalizeReport = (value: unknown, fallbackId: string): ReportItem => {
     location: typeof item.location === "string" ? item.location : null,
     gpsLocation: typeof item.gpsLocation === "string" ? item.gpsLocation : null,
     status: normalizeStatus(item.status),
+    schedule: typeof item.schedule === "string" ? item.schedule : null,
     submittedAt: typeof item.submittedAt === "string" ? item.submittedAt : "",
   };
 };
@@ -104,6 +108,7 @@ const mergeAndSetReports = (uid: string | null, fromCache = false) => {
             location: r.location,
             gpsLocation: r.gpsLocation,
             status: r.status,
+            schedule: r.schedule,
             submittedAt: r.submittedAt,
           })),
         );

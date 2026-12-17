@@ -85,6 +85,22 @@ export const styles = StyleSheet.create({
     fontSize: 13,
     marginTop: 4,
   },
+  statusRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 4,
+  },
+  statusOngoing: {
+    color: "#EA580C",
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  statusCompleted: {
+    color: "#15803d",
+    fontSize: 13,
+    fontWeight: "600",
+  },
   emptyContainer: {
     alignItems: "center",
     justifyContent: "center",

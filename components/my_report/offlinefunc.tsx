@@ -26,6 +26,7 @@ type OfflineReports = {
   location: string | null;
   gpsLocation: string | null;
   status: string;
+  schedule: string | null;
   submittedAt: string;
 };
 

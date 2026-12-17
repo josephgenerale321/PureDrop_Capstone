@@ -181,10 +181,10 @@ const normalized = value.trim().toLowerCase();
   if (normalized === "resolving" || normalized === "resolved") return "Resolving";
   if (normalized === "pending") return "Pending";
   if (normalized === "rejected") return "Rejected";
-
+  if (normalized === "completed") return "Completed";
+  if (normalized === "ongoing") return "Ongoing";
   return "Pending";
 };
-
 const formatTimestampLabel = (value: unknown): string => {
   if (typeof value === "string") {
     const parsed = new Date(value);
@@ -338,6 +338,14 @@ if (status === "Pending") {
     if (status === "Rejected") {
       return `Admin rejected your report #${reportId}.`;
     }
+
+    if (status === "Completed") {
+      return `Admin marked your report #${reportId} as completed.`;
+    }
+
+    if (status === "Ongoing") {
+      return `Admin marked your report #${reportId} as ongoing.`;
+    }
   }
 
   if (status === "Approved") {
@@ -350,6 +358,14 @@ if (status === "Pending") {
 
   if (status === "Rejected") {
     return `Your report #${reportId} has been rejected.`;
+  }
+
+  if (status === "Completed") {
+    return `Your report #${reportId} has been completed.`;
+  }
+
+  if (status === "Ongoing") {
+    return `Your report #${reportId} is now ongoing.`;
   }
 
   return `Your report #${reportId} is still pending.`;

@@ -219,6 +219,8 @@ const normalized = value.trim().toLowerCase();
   if (normalized === "approved") return "Approved";
   if (normalized === "resolving" || normalized === "resolved") return "Resolving";
   if (normalized === "rejected") return "Rejected";
+  if (normalized === "completed") return "Completed";
+  if (normalized === "ongoing") return "Ongoing";
   return "Pending";
 };
 
@@ -228,15 +230,19 @@ const buildPushBody = (
   changedByAdmin: boolean,
 ): string => {
   const id = typeof reportId === "string" && reportId.length > 0 ? reportId : "?";
-if (changedByAdmin) {
+  if (changedByAdmin) {
     if (status === "Approved") return `Admin approved your report #${id}.`;
     if (status === "Resolving") return `Admin marked your report #${id} as resolving.`;
     if (status === "Rejected") return `Admin rejected your report #${id}.`;
+    if (status === "Completed") return `Admin marked your report #${id} as completed.`;
+    if (status === "Ongoing") return `Admin marked your report #${id} as ongoing.`;
     return `Admin set your report #${id} to pending.`;
   }
   if (status === "Approved") return `Your report #${id} has been approved.`;
   if (status === "Resolving") return `Your report #${id} is now resolving.`;
   if (status === "Rejected") return `Your report #${id} has been rejected.`;
+  if (status === "Completed") return `Your report #${id} has been completed.`;
+  if (status === "Ongoing") return `Your report #${id} is now ongoing.`;
   return `Your report #${id} is still pending.`;
 };
 

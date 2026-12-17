@@ -230,7 +230,11 @@ export function useImmersiveNavBar({
       }
       appStateSubscription.remove();
       if (typeof subscription?.remove === "function") {
-        subscription.remove();
+        try {
+          subscription.remove();
+        } catch {
+          // Activity may already be destroyed — ignore.
+        }
       }
     };
   }, [

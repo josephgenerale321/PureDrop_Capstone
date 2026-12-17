@@ -40,7 +40,20 @@ function ReportRow({ item, onOpen, onEdit, onDelete }: ReportRowProps) {
         <Text style={styles.metaText}>
           Location (Toledo City only): {item.location || item.gpsLocation || "N/A"}
         </Text>
-        <Text style={styles.metaText}>Status: {item.status}</Text>
+        {item.status === "Ongoing" ? (
+          <View style={styles.statusRow}>
+            <Ionicons name="calendar-outline" size={14} color="#EA580C" />
+            <Text style={[styles.metaText, styles.statusOngoing]}>
+              Ongoing at {item.schedule || "Scheduled"}
+            </Text>
+          </View>
+        ) : item.status === "Completed" ? (
+          <Text style={[styles.metaText, styles.statusCompleted]}>
+            Completed
+          </Text>
+        ) : (
+          <Text style={styles.metaText}>Status: {item.status}</Text>
+        )}
       </TouchableOpacity>
       <View style={styles.rowActions}>
         <ShareReportButton report={item} />

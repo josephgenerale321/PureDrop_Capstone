@@ -203,6 +203,28 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Ratings collection: one rating doc per user (docId = userId).
+    // Signed-in users can read ratings; only the owner can create/update their own.
+    match /ratings/{ratingId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.userId is string
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.createdAt is timestamp;
+      allow update: if isSignedIn()
+        && resource.data.userId is string
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+    }
+
     // Required for collectionGroup(db, "reports") queries.
     match /{documentPath=**}/reports/{reportId} {
       allow get, list: if isSignedIn();

@@ -1,0 +1,242 @@
+import { StyleSheet } from "react-native";
+
+/** StyleSheet for the rating screen layout and appearance. */
+export const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    position: "relative",
+    backgroundColor: "#F8FAFC",
+  },
+  scrollContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 40,
+    alignItems: "center",
+  },
+  header: {
+    alignItems: "center",
+    marginVertical: 16,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: "700",
+    color: "#0F172A",
+    textAlign: "center",
+  },
+  subtitle: {
+    fontSize: 15,
+    color: "#64748B",
+    textAlign: "center",
+    marginTop: 8,
+    lineHeight: 22,
+  },
+  ratingCard: {
+    width: "100%",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 20,
+    padding: 24,
+    alignItems: "center",
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    elevation: 6,
+    marginTop: 24,
+  },
+  ratingLabel: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#334155",
+    marginBottom: 16,
+  },
+  starsRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    marginBottom: 12,
+  },
+  star: {
+    marginHorizontal: 7,
+  },
+  starFilled: {
+    transform: [{ scale: 1.1 }],
+  },
+  ratingTextContainer: {
+    alignItems: "center",
+    width: "100%",
+  },
+  ratingValue: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#0F172A",
+  },
+  ratingHint: {
+    fontSize: 14,
+    color: "#64748B",
+    marginTop: 4,
+    textAlign: "center",
+  },
+  commentContainer: {
+    width: "100%",
+    marginTop: 20,
+    alignItems: "flex-start",
+  },
+  commentLabel: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#334155",
+    marginBottom: 8,
+    alignSelf: "flex-start",
+  },
+  commentInput: {
+    minHeight: 100,
+    maxHeight: 160,
+    backgroundColor: "#F1F5F9",
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#CBD5E1",
+    padding: 12,
+    color: "#0F172A",
+    textAlignVertical: "top",
+  },
+  successComment: {
+    fontSize: 14,
+    color: "#64748B",
+    marginTop: 12,
+    fontStyle: "italic",
+    textAlign: "center",
+    paddingHorizontal: 20,
+    lineHeight: 20,
+  },
+  submitButton: {
+    width: "100%",
+    backgroundColor: "#0EA5E9",
+    borderRadius: 14,
+    paddingVertical: 14,
+    alignItems: "center",
+    marginTop: 24,
+  },
+  submitButtonDisabled: {
+    backgroundColor: "#94A3B8",
+  },
+  submitText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  successCard: {
+    width: "100%",
+    alignItems: "center",
+    marginTop: 40,
+  },
+  successTitle: {
+    fontSize: 22,
+    fontWeight: "700",
+    color: "#0F172A",
+    marginTop: 16,
+  },
+  successMessage: {
+    fontSize: 15,
+    color: "#64748B",
+    textAlign: "center",
+    marginTop: 8,
+    lineHeight: 22,
+    paddingHorizontal: 20,
+  },
+  doneButton: {
+    marginTop: 24,
+    paddingHorizontal: 28,
+    paddingVertical: 10,
+    borderRadius: 10,
+    backgroundColor: "#EFF6FF",
+  },
+  doneText: {
+    color: "#0EA5E9",
+    fontSize: 15,
+    fontWeight: "700",
+  },
+  backButton: {
+    position: "absolute",
+    left: 20,
+    zIndex: 10,
+    width: 36,
+    height: 36,
+    borderRadius: 6,
+    backgroundColor: "#0284c7",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  communitySection: {
+    width: "100%",
+    marginTop: 32,
+  },
+  communityHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  communityTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#0F172A",
+  },
+  communityCount: {
+    fontSize: 14,
+    color: "#64748B",
+    fontWeight: "500",
+  },
+  communityLoading: {
+    fontSize: 14,
+    color: "#64748B",
+    fontStyle: "italic",
+  },
+  loadingContainer: {
+    alignItems: "center",
+    paddingVertical: 40,
+  },
+  loadingText: {
+    fontSize: 15,
+    color: "#64748B",
+  },
+  emptyContainer: {
+    alignItems: "center",
+    paddingVertical: 40,
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#0F172A",
+    marginTop: 12,
+  },
+  emptySubtitle: {
+    fontSize: 14,
+    color: "#64748B",
+    marginTop: 4,
+    textAlign: "center",
+  },
+  ratingItem: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 10,
+    paddingHorizontal: 4,
+  },
+  ratingItemLeft: {
+    flex: 1,
+  },
+  ratingItemName: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#0F172A",
+  },
+  ratingItemMeta: {
+    fontSize: 13,
+    color: "#64748B",
+    marginTop: 2,
+  },
+  ratingItemRight: {
+    alignItems: "flex-end",
+  },
+  inlineStars: {
+    flexDirection: "row",
+  },
+});

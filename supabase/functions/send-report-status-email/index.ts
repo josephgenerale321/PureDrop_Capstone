@@ -220,6 +220,8 @@ const normalizeStatus = (value: unknown): string => {
   if (normalized === "approved") return "Approved";
   if (normalized === "resolving" || normalized === "resolved") return "Resolving";
   if (normalized === "rejected") return "Rejected";
+  if (normalized === "completed") return "Completed";
+  if (normalized === "ongoing") return "Ongoing";
   return "Pending";
 };
 
@@ -228,6 +230,8 @@ const buildEmailSubject = (status: string, reportId: string): string => {
   if (status === "Approved") return `Your PureDrop report #${id} was approved`;
   if (status === "Resolving") return `Your PureDrop report #${id} is now resolving`;
   if (status === "Rejected") return `Your PureDrop report #${id} was rejected`;
+  if (status === "Completed") return `Your PureDrop report #${id} is now completed`;
+  if (status === "Ongoing") return `Your PureDrop report #${id} is now ongoing`;
   return `Your PureDrop report #${id} status update`;
 };
 
@@ -237,6 +241,8 @@ const buildEmailBodyHtml = (status: string, reportId: string): string => {
   if (status === "Approved") headline = "An admin approved your report.";
   else if (status === "Resolving") headline = "An admin marked your report as resolving.";
   else if (status === "Rejected") headline = "An admin rejected your report.";
+  else if (status === "Completed") headline = "An admin marked your report as completed.";
+  else if (status === "Ongoing") headline = "An admin marked your report as ongoing.";
 
   return `
   <div style="font-family: Arial, sans-serif; color: #102a43;">

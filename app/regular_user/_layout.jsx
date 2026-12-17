@@ -687,6 +687,7 @@ const RegularUserNavigator = memo(function RegularUserNavigator({
         options={{ href: null, tabBarStyle: { display: "none" } }}
       />
       <Tabs.Screen name="view_allrep/viewallreports" options={{ href: null, tabBarStyle: { display: "none" } }} />
+      <Tabs.Screen name="rate/rating_main" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="status/RegularUserPresenceSync" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="assistant/assistant_main" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="directory" options={{ href: null }} />

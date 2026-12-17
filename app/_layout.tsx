@@ -1,5 +1,6 @@
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import Toast from "react-native-toast-message";
 import SaveLoginSync from "../components/main_layout/save_loginfunc";
 import NoInternetStart from "../components/internet_error/startup/no_internetstart";
 import VerificationPushSync from "../components/verification/backend/verificationPushSync";
@@ -25,6 +26,7 @@ export default function RootLayout() {
       <ReportActionCategorySync />
       <VerificationPushSync />
       <ImmersiveNavBar />
+      <Toast />
       <Stack
         screenOptions={{
           headerShown: false,

@@ -113,7 +113,19 @@ if (loading) {
         <Text style={styles.sectionLabel}>Dashboard Utilities</Text>
 
         <View style={styles.utilitiesGrid}>
-          {/* My Reports */}
+          {/* Ratings */}
+          <TouchableOpacity
+            style={styles.gridCard}
+            onPress={() => router.push("/regular_user/rate/rating_main")}
+            activeOpacity={0.85}
+          >
+            <View style={[styles.gridIconWrap, { backgroundColor: "#FFF7ED" }]}>
+              <Ionicons name="star-outline" size={24} color="#F59E0B" />
+            </View>
+            <Text style={styles.gridTitle}>Rate Us</Text>
+            <Text style={styles.gridDesc}>Rate your experience</Text>
+          </TouchableOpacity>
+
           <TouchableOpacity
             style={styles.gridCard}
             onPress={() => router.push("/regular_user/view-reports")}
@@ -125,6 +137,7 @@ if (loading) {
             <Text style={styles.gridTitle}>My Reports</Text>
             <Text style={styles.gridDesc}>Track your submissions</Text>
           </TouchableOpacity>
+          
 
           {/* Community Feed */}
           {/* <TouchableOpacity
